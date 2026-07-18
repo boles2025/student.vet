@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم - رفع بيانات الطلاب</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- SheetJS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="admin-body">
+  <!-- Animated Background -->
+  <div class="bg-animated" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);"></div>
+  <div class="floating-shapes">
+    <div class="shape" style="background:#d4a017;"></div>
+    <div class="shape" style="background:#e94560;width:180px;height:180px;"></div>
+    <div class="shape" style="background:#0f3460;width:220px;height:220px;"></div>
+  </div>
+
+  <!-- Login Section -->
+  <div class="admin-login" id="loginSection">
+    <div class="card admin-card" style="text-align:center;">
+      <div style="margin-bottom:20px;">
+        <i class="fas fa-shield-alt" style="font-size:3em;color:var(--gold);"></i>
+      </div>
+      <h3 class="card-title" style="color:var(--white);font-size:1.4em;">لوحة التحكم</h3>
+      <p style="color:#888;margin-bottom:25px;">يرجى إدخال كلمة المرور للدخول</p>
+
+      <div class="form-group">
+        <label style="color:#ccc !important;">كلمة المرور</label>
+        <div class="input-wrapper password-input-group">
+          <input type="password" class="form-control" id="adminPassword"
+                 placeholder="أدخل كلمة المرور" style="direction:ltr;text-align:left;padding-left:50px !important;">
+          <i class="fas fa-lock" style="right:15px;left:auto;"></i>
+          <button type="button" class="toggle-password" id="togglePassword" style="position:absolute;left:15px;top:50%;transform:translateY(-50%);background:none;border:none;color:#aaa;cursor:pointer;font-size:1.1em;padding:5px;z-index:2;">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+        <div class="error-msg" id="loginError">كلمة المرور غير صحيحة</div>
+      </div>
+
+      <button class="btn-login" id="loginBtn">
+        <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="admin-panel" id="adminPanel">
+    <!-- Top Bar -->
+    <div class="admin-topbar">
+      <div class="admin-topbar-inner">
+        <div class="admin-topbar-right">
+          <i class="fas fa-user-shield"></i>
+          <span>لوحة التحكم</span>
+        </div>
+        <div class="admin-topbar-left">
+          <button class="btn btn-outline" id="logoutBtn" title="تسجيل الخروج">
+            <i class="fas fa-sign-out-alt"></i> خروج
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Firebase Status -->
+    <div class="fb-status" id="adminFbStatus" style="margin-bottom:15px;">جاري اختبار الاتصال بقاعدة البيانات...</div>
+
+    <div class="admin-header">
+      <h1 class="header-title">لوحة تحكم الأدمن</h1>
+      <p class="header-subtitle">رفع بيانات الطلاب من ملف Excel إلى Firebase</p>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="admin-toolbar">
+      <button class="btn btn-template" id="downloadTemplateBtn">
+        <i class="fas fa-download"></i> تنزيل نموذج Excel
+      </button>
+      <button class="btn btn-view-data" id="viewDataBtn">
+        <i class="fas fa-database"></i> عرض البيانات المخزنة
+      </button>
+      <span class="admin-total-badge" id="totalStoredBadge" style="display:none;">
+        <i class="fas fa-users"></i> <span id="storedCount">0</span> طالب
+      </span>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card admin-card">
+      <div class="card-icon">
+        <i class="fas fa-cloud-upload-alt" style="color:var(--gold);background:rgba(212,160,23,0.1);"></i>
+      </div>
+      <h3 class="card-title">رفع ملف Excel</h3>
+
+      <div class="file-upload-area" id="fileUploadArea">
+        <i class="fas fa-file-excel"></i>
+        <h4>اضغط أو اسحب ملف Excel هنا</h4>
+        <p>يدعم الصيغ: .xlsx, .xls, .csv</p>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+      </div>
+
+      <div class="file-info" id="fileInfo">
+        <i class="fas fa-file-excel"></i>
+        <span class="file-name" id="fileName"></span>
+        <span class="file-size" id="fileSize"></span>
+      </div>
+
+      <div class="upload-stats" id="uploadStats" style="display:none;">
+        <div class="stat">
+          <span class="num" id="totalRecords">0</span>
+          <span class="label">إجمالي السجلات</span>
+        </div>
+      </div>
+
+      <div class="upload-progress" id="uploadProgress">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <p class="progress-text" id="progressText">جاري رفع البيانات...</p>
+      </div>
+
+      <div id="dataPreview" style="display:none;margin-top:20px;"></div>
+
+      <button class="btn-upload" id="uploadBtn" disabled style="margin-top:20px;">
+        <span class="spinner"></span>
+        <span class="btn-text"><i class="fas fa-upload"></i> رفع البيانات إلى Firebase</span>
+      </button>
+    </div>
+
+    <!-- Firebase Test Card -->
+    <div class="card admin-card" style="border:1px solid rgba(231,76,60,0.2);">
+      <div class="card-icon">
+        <i class="fas fa-plug" style="color:#e74c3c;background:rgba(231,76,60,0.1);"></i>
+      </div>
+      <h3 class="card-title">تشخيص Firebase</h3>
+      <p style="color:#888;font-size:0.9em;margin-bottom:15px;">
+        لو مش شغال، اضغط على الزر عشان تختبر الاتصال والصلاحيات
+      </p>
+      <button class="btn btn-template" id="testFirebaseBtn" style="background:rgba(231,76,60,0.12);color:#e74c3c;border-color:rgba(231,76,60,0.3);width:100%;justify-content:center;">
+        <i class="fas fa-vial"></i> اختبار Firebase
+      </button>
+      <div id="firebaseTestResult" style="margin-top:12px;display:none;"></div>
+    </div>
+
+    <!-- Stored Data Card (hidden initially) -->
+    <div class="card admin-card" id="storedDataCard" style="display:none;">
+      <div class="card-icon">
+        <i class="fas fa-database" style="color:var(--gold);background:rgba(212,160,23,0.1);"></i>
+      </div>
+      <h3 class="card-title">البيانات المخزنة في Firebase</h3>
+      <div id="storedDataContainer">
+        <div class="loading-state" style="padding:20px;">
+          <div class="spinner-lg"></div>
+          <p style="color:#aaa;">جاري تحميل البيانات...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p style="color:#666;">تصميم مهندس <span class="designer" style="color:var(--gold);">بولس سمير</span></p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/firebase-init.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

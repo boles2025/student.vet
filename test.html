@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اختبار Firebase</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #fff; padding: 30px; min-height: 100vh; direction: rtl; }
+    .container { max-width: 700px; margin: 0 auto; }
+    h1 { text-align: center; margin-bottom: 30px; color: #d4a017; }
+    .test-box { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.1); }
+    .test-box h3 { color: #d4a017; margin-bottom: 10px; }
+    button { padding: 12px 25px; background: #d4a017; color: #000; border: none; border-radius: 8px; font-weight: bold; font-size: 1em; cursor: pointer; margin: 5px; }
+    button:hover { background: #f0c75e; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .log { background: #000; border-radius: 8px; padding: 15px; margin-top: 10px; font-family: monospace; font-size: 0.9em; line-height: 1.8; max-height: 400px; overflow-y: auto; white-space: pre-wrap; direction: ltr; }
+    .ok { color: #2ecc71; }
+    .err { color: #e74c3c; }
+    .warn { color: #f39c12; }
+    .info { color: #3498db; }
+    .result-box { background: rgba(255,255,255,0.03); border-radius: 8px; padding: 15px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔥 اختبار Firebase - تشخيص المشكلة</h1>
+
+    <div class="test-box">
+      <h3>الرابط الأساسي</h3>
+      <p style="color:#aaa;font-size:0.9em;">Firebase URL: <span style="color:#fff;" id="showUrl"></span></p>
+    </div>
+
+    <div class="test-box">
+      <h3>الاختبار 1: هل قاعدة البيانات موجودة؟</h3>
+      <button onclick="test1()">🔍 اختبار الاتصال</button>
+      <div id="result1"></div>
+    </div>
+
+    <div class="test-box">
+      <h3>الاختبار 2: هل الكتابة مسموحة؟</h3>
+      <button onclick="test2()">✍️ اختبار الكتابة</button>
+      <div id="result2"></div>
+    </div>
+
+    <div class="test-box">
+      <h3>الاختبار 3: رفع بيانات حقيقية</h3>
+      <button onclick="test3()">📤 اختبار الرفع</button>
+      <div id="result3"></div>
+    </div>
+
+    <div class="test-box">
+      <h3>الاختبار 4: قراءة البيانات</h3>
+      <button onclick="test4()">📥 اختبار القراءة</button>
+      <div id="result4"></div>
+    </div>
+
+    <div class="test-box">
+      <h3>📋 السجل</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <script>
+    const BASE = 'https://studentcreditvet-default-rtdb.firebaseio.com';
+    document.getElementById('showUrl').textContent = BASE;
+
+    function log(msg, cls = '') {
+      const el = document.getElementById('log');
+      const color = cls === 'ok' ? '#2ecc71' : cls === 'err' ? '#e74c3c' : cls === 'warn' ? '#f39c12' : '#3498db';
+      el.innerHTML += `<span style="color:${color}">${new Date().toLocaleTimeString()} ${msg}</span>\n`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function show(id, html) {
+      document.getElementById(id).innerHTML = '<div class="result-box">' + html + '</div>';
+    }
+
+    async function test1() {
+      log('--- الاختبار 1: الاتصال ---');
+      try {
+        const r1 = await fetch(BASE + '/.json?shallow=true');
+        const t1 = await r1.text();
+        log('GET ' + BASE + '/.json?shallow=true');
+        log('Status: ' + r1.status + ' ' + r1.statusText, r1.ok ? 'ok' : 'err');
+        log('Response: ' + t1.slice(0, 200));
+
+        if (r1.ok) {
+          show('result1', '<span class="ok">✅ قاعدة البيانات موجودة ومتوصلة</span><br>Response: ' + t1.slice(0, 100));
+        } else if (r1.status === 404) {
+          show('result1', '<span class="err">❌ قاعدة البيانات غير موجودة (404)</span><br><span class="warn">الحل: اذهب إلى Firebase Console ← Realtime Database ← Create Database</span>');
+        } else if (r1.status === 403) {
+          show('result1', '<span class="err">❌ ممنوع القراءة (403 Forbidden)</span><br><span class="warn">الحل: اضبط Rules للسماح بالقراءة</span>');
+        } else {
+          show('result1', '<span class="err">❌ خطأ: HTTP ' + r1.status + '</span><br>Response: ' + t1.slice(0, 200));
+        }
+      } catch (e) {
+        log('ERROR: ' + e.message, 'err');
+        show('result1', '<span class="err">❌ خطأ في الشبكة: ' + e.message + '</span><br><span class="warn">الحل: افتح الرابط في المتصفح مباشرة: ' + BASE + '/.json</span>');
+      }
+    }
+
+    async function test2() {
+      log('--- الاختبار 2: الكتابة ---');
+      try {
+        const testRecord = { _test: true, timestamp: Date.now(), message: 'test from debug page' };
+        log('POST ' + BASE + '/students.json');
+        log('Body: ' + JSON.stringify(testRecord));
+
+        const r = await fetch(BASE + '/students.json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(testRecord)
+        });
+        const t = await r.text();
+        log('Status: ' + r.status, r.ok ? 'ok' : 'err');
+        log('Response: ' + t);
+
+        if (r.ok) {
+          const data = JSON.parse(t);
+          log('Record key: ' + data.name, 'ok');
+          show('result2', '<span class="ok">✅ الكتابة نجحت</span><br>Key: ' + data.name + '<br><button onclick="test2delete(\'' + data.name + '\')" style="margin-top:10px;">🗑️ حذف سجل الاختبار</button>');
+
+          const r2 = await fetch(BASE + '/.json?shallow=true');
+          const countData = await r2.json();
+          const totalCount = countData && countData.students ? Object.keys(countData.students).length : 0;
+          log('Students count: ' + totalCount, totalCount > 0 ? 'ok' : 'warn');
+        } else if (r.status === 403) {
+          show('result2', '<span class="err">❌ الكتابة ممنوعة (403)</span><br><span class="warn">الحل: Firebase Console ← Realtime Database ← Rules<br>الصق: { "rules": { ".read": true, ".write": true } }</span>');
+        } else {
+          show('result2', '<span class="err">❌ خطأ: HTTP ' + r.status + '</span><br>Response: ' + t.slice(0, 200));
+        }
+      } catch (e) {
+        log('ERROR: ' + e.message, 'err');
+        show('result2', '<span class="err">❌ خطأ: ' + e.message + '</span>');
+      }
+    }
+
+    async function test2delete(key) {
+      try {
+        const r = await fetch(BASE + '/students/' + key + '.json', { method: 'DELETE' });
+        log('DELETE ' + key + ': ' + r.status, r.ok ? 'ok' : 'err');
+      } catch (e) {
+        log('Delete error: ' + e.message, 'err');
+      }
+    }
+
+    async function test3() {
+      log('--- الاختبار 3: رفع بيانات ---');
+      const records = [
+        { nationalId: '29801011234567', studentCode: 'TEST001', name: 'طالب اختبار 1', requestStatus: 'مقبول', registrationProposal: 'الطب' },
+        { nationalId: '29801021234568', studentCode: 'TEST002', name: 'طالب اختبار 2', requestStatus: 'معلق', registrationProposal: 'الهندسة' }
+      ];
+
+      let success = 0;
+      let failed = 0;
+
+      for (const rec of records) {
+        try {
+          log('POST: ' + rec.nationalId + ' / ' + rec.studentCode);
+          const r = await fetch(BASE + '/students.json', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(rec)
+          });
+          if (r.ok) {
+            const data = await r.json();
+            log('✅ Saved: ' + data.name + ' (key: ' + data.name + ')', 'ok');
+            success++;
+          } else {
+            const t = await r.text();
+            log('❌ Failed: HTTP ' + r.status + ' - ' + t.slice(0, 100), 'err');
+            failed++;
+          }
+        } catch (e) {
+          log('❌ Error: ' + e.message, 'err');
+          failed++;
+        }
+      }
+
+      show('result3', `تم حفظ <span class="ok">${success}</span> سجل | فشل <span class="err">${failed}</span> سجل`);
+
+      if (success > 0) {
+        log('جاري التحقق بعد الرفع...');
+        const verify = await fetch(BASE + '/students.json');
+        const vData = await verify.json();
+        if (vData) {
+          const keys = Object.keys(vData);
+          log('📊 إجمالي السجلات في Firebase: ' + keys.length, 'ok');
+          for (const k of keys) {
+            log('  → ' + k + ': ' + JSON.stringify(vData[k]).slice(0, 80));
+          }
+          show('result3', '<span class="ok">تم حفظ ' + success + ' سجل</span><br>📊 إجمالي السجلات في Firebase: <span class="ok">' + keys.length + '</span>');
+        } else {
+          show('result3', '<span class="ok">تم حفظ ' + success + ' سجل</span><br><span class="warn">⚠️ لكن لم يتم العثور على سجلات عند القراءة</span>');
+        }
+      }
+    }
+
+    async function test4() {
+      log('--- الاختبار 4: القراءة ---');
+      try {
+        const r = await fetch(BASE + '/students.json');
+        log('GET ' + BASE + '/students.json');
+        log('Status: ' + r.status, r.ok ? 'ok' : 'err');
+
+        if (r.ok) {
+          const data = await r.json();
+          if (data) {
+            const keys = Object.keys(data);
+            log('📊 عدد السجلات: ' + keys.length, 'ok');
+            const html = keys.map(k => {
+              const rec = data[k];
+              return `<div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.85em;">
+                <span style="color:#f39c12">${k}</span>:
+                ${rec.nationalId || '-'} | ${rec.studentCode || '-'} | ${rec.name || '-'}
+              </div>`;
+            }).join('');
+            show('result4', `<span class="ok">✅ تم قراءة ${keys.length} سجل</span>` + html);
+          } else {
+            show('result4', '<span class="warn">⚠️ قاعدة البيانات فارغة - لا توجد سجلات</span>');
+          }
+        }
+      } catch (e) {
+        log('ERROR: ' + e.message, 'err');
+        show('result4', '<span class="err">❌ خطأ: ' + e.message + '</span>');
+      }
+    }
+
+    log('🔥 صفحة الاختبار جاهزة', 'ok');
+    log('📋 اضغط على كل اختبار بالترتيب');
+  </script>
+</body>
+</html>

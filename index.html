@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جامعة المنيا - كلية الطب البيطري</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Background -->
+  <div class="bg-pattern"></div>
+
+  <!-- Header -->
+  <header class="main-header">
+    <div class="header-content">
+      <div class="uni-emblem">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+      <div class="uni-text">
+        <h1>جامعة المنيا</h1>
+        <h2>كلية الطب البيطري</h2>
+        <div class="header-line"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+
+
+    <!-- ===== STEP 1: National ID ===== -->
+    <section class="input-section" id="step1">
+      <div class="section-badge">1</div>
+      <div class="section-card">
+        <div class="section-head">
+          <i class="fas fa-id-card"></i>
+          <div>
+            <h3>الخطوة الأولى</h3>
+            <p>أدخل الرقم القومي للطالب</p>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>الرقم القومي</label>
+          <div class="field-input">
+            <input type="text" id="nationalId" placeholder="أدخل 14 رقم" maxlength="14" inputmode="numeric" autocomplete="off">
+            <span class="field-icon"><i class="fas fa-hashtag"></i></span>
+          </div>
+          <p class="field-error" id="step1Error"></p>
+        </div>
+
+        <button class="main-btn" id="verifyBtn">
+          <span>تحقق من الرقم القومي</span>
+          <i class="fas fa-arrow-left"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== STEP 2: Student Code ===== -->
+    <section class="input-section" id="step2" style="display:none;">
+      <div class="section-badge done">✓</div>
+      <div class="section-card">
+        <div class="section-head">
+          <i class="fas fa-user-graduate"></i>
+          <div>
+            <h3>الخطوة الثانية</h3>
+            <p>أدخل كود الطالب للتأكيد</p>
+          </div>
+        </div>
+
+        <div class="found-info">
+          <div class="found-row">
+            <span class="found-label">الرقم القومي</span>
+            <span class="found-value" id="nationalIdDisplay"></span>
+          </div>
+          <div class="found-row">
+            <span class="found-label">اسم الطالب</span>
+            <span class="found-value" id="studentNameDisplay"></span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>كود الطالب</label>
+          <div class="field-input">
+            <input type="text" id="studentCode" placeholder="أدخل كود الطالب" autocomplete="off">
+            <span class="field-icon"><i class="fas fa-key"></i></span>
+          </div>
+          <p class="field-error" id="step2Error"></p>
+        </div>
+
+        <button class="main-btn gold" id="confirmBtn">
+          <span>عرض التفاصيل</span>
+          <i class="fas fa-search"></i>
+        </button>
+
+        <button class="link-btn" onclick="resetSearch()">
+          <i class="fas fa-arrow-right"></i> العودة للخطوة الأولى
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== RESULT ===== -->
+    <section class="result-section" id="resultSection" style="display:none;">
+      <div class="result-card" id="printArea">
+
+        <!-- Print Header -->
+        <div class="print-header">
+          <div class="print-emblem"><i class="fas fa-graduation-cap"></i></div>
+          <div>
+            <h2>جامعة المنيا — كلية الطب البيطري</h2>
+            <p>استعلام عن بيانات الطالب</p>
+          </div>
+        </div>
+
+        <div class="result-divider"></div>
+
+        <!-- Student Details -->
+        <div class="result-details" id="resultContent"></div>
+
+        <!-- Notes -->
+        <div class="notes-box">
+          <div class="notes-title">
+            <i class="fas fa-info-circle"></i>
+            <span>ملاحظات هامة</span>
+          </div>
+          <ul class="notes-list">
+            <li>
+              <span class="note-icon"><i class="fas fa-pen"></i></span>
+              <span>مقترح تسجيل للطلاب.</span>
+            </li>
+            <li>
+              <span class="note-icon"><i class="fas fa-exchange-alt"></i></span>
+              <span>للطالب الحق في العدول عن الاختيار المقترح للتحسين إذا كانت نتيجته تسمح بذلك.</span>
+            </li>
+            <li>
+              <span class="note-icon"><i class="fas fa-edit"></i></span>
+              <span>تمت كتابة أسماء بعض المقررات مختصرة.. يرجى إملائها كاملة طبقًا للائحة عند التسجيل.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="print-footer">
+          <div class="print-date" id="printDate"></div>
+        </div>
+
+      </div>
+
+      <!-- Restart button (outside print area) -->
+      <div class="result-actions">
+        <button class="action-btn restart" onclick="resetSearch()">
+          <i class="fas fa-redo"></i> بحث جديد
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-card">
+      <div class="loading-ring"></div>
+      <p id="loadingText">جاري المعالجة...</p>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <p>تصميم مهندس <span>بولس سمير</span></p>
+  </footer>
+
+  <script src="js/firebase-init.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>
